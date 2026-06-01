@@ -9,6 +9,7 @@ export AUTO_NOTIFY_VERSION="0.11.0"
 [[ -z "$AUTO_NOTIFY_THRESHOLD" ]] &&
     # export AUTO_NOTIFY_THRESHOLD=10
     export AUTO_NOTIFY_THRESHOLD=120
+    export AUTO_NOTIFY_THRESHOLD=4
     # # Enable or disable notifications for SSH sessions (0 = disabled, 1 = enabled)
     # [[ -z "$AUTO_NOTIFY_ENABLE_SSH" ]] &&
     #     export AUTO_NOTIFY_ENABLE_SSH=0
@@ -65,38 +66,45 @@ function _auto_notify_message() {
     # Run using echo -e in order to make sure notify-send picks up new line
     local DEFAULT_TITLE="command ended ($(date))"
     local DEFAULT_BODY="$(echo -e "%command\nin %elapsed seconds\nexit code: %exit_code")"
+    local DEFAULT_ICON="https://public.kassius.org/icons/wv.png"
 
     local title="${AUTO_NOTIFY_TITLE:-$DEFAULT_TITLE}"
     local text="${AUTO_NOTIFY_BODY:-$DEFAULT_BODY}"
+    # local icon="${AUTO_NOTIFY_ICON:-$DEFAULT_ICON}"
+    # local icon="${NOTIFY_ICON:-$DEFAULT_ICON}"
 
     title="$(_auto_notify_format "$title" "$command" "$elapsed" "$exit_code")"
     body="$(_auto_notify_format "$text" "$command" "$elapsed" "$exit_code")"
+    # icon="$(_auto_notify_format "$icon" "$command" "$elapsed" "$exit_code")"
 
     if [[ "$platform" == "Linux" ]]; then
         # Set default notification properties
         # local urgency="normal"
         # local transient="--hint=int:transient:$AUTO_NOTIFY_ENABLE_TRANSIENT"
-        local icon="${AUTO_NOTIFY_ICON_SUCCESS:-""}"
 
-        # Handle specific exit codes
-        if [[ "$exit_code" -eq 130 ]]; then
-            # Exit code 130 indicates termination by SIGINT (Ctrl+C).
-            # If AUTO_NOTIFY_CANCEL_ON_SIGINT is enabled, suppress the notification.
-            if [[ "${AUTO_NOTIFY_CANCEL_ON_SIGINT}" -eq 1 ]]; then
-                return
-            fi
-            # urgency="critical"
-            # transient="--hint=int:transient:1"
-            icon="${AUTO_NOTIFY_ICON_FAILURE:-""}"
-        elif [[ "$exit_code" -ne 0 ]]; then
-            # For all other non-zero exit codes, mark the notification as critical.
-            # urgency="critical"
-            icon="${AUTO_NOTIFY_ICON_FAILURE:-""}"
-        fi
+        # # # local icon="${AUTO_NOTIFY_ICON_SUCCESS:-""}"
+        # # #
+        # # # # Handle specific exit codes
+        # # # if [[ "$exit_code" -eq 130 ]]; then
+        # # #     # Exit code 130 indicates termination by SIGINT (Ctrl+C).
+        # # #     # If AUTO_NOTIFY_CANCEL_ON_SIGINT is enabled, suppress the notification.
+        # # #     if [[ "${AUTO_NOTIFY_CANCEL_ON_SIGINT}" -eq 1 ]]; then
+        # # #         return
+        # # #     fi
+        # # #     # urgency="critical"
+        # # #     # transient="--hint=int:transient:1"
+        # # #     icon="${AUTO_NOTIFY_ICON_FAILURE:-""}"
+        # # # elif [[ "$exit_code" -ne 0 ]]; then
+        # # #     # For all other non-zero exit codes, mark the notification as critical.
+        # # #     # urgency="critical"
+        # # #     icon="${AUTO_NOTIFY_ICON_FAILURE:-""}"
+        # # # fi
 
         # local arguments=("$title" "$body" "--app-name=zsh" "$transient" "--urgency=$urgency" "--expire-time=$AUTO_NOTIFY_EXPIRE_TIME")
         # local arguments=("$title" "$body")
-        local arguments=("--message" "$body" "--title" "$title" "--icon" "https://public.kassius.org/icons/termux.png") 
+        # local arguments=("--message" "$body" "--title" "$title" "--icon" "https://public.kassius.org/icons/termux.png")
+        # local arguments=("--message" "$body $icon" "--title" "$title" "--icon" "$icon")
+        local arguments=("--message" "$body $icon" "--title" "$title" "--icon" "$NTFY_ICON") 
 
         # if [[ -n "$icon" ]]; then
         #         arguments+=("--icon=$icon")
