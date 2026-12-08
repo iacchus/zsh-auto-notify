@@ -103,7 +103,7 @@ function _auto_notify_message() {
         # local arguments=("$title" "$body")
         # local arguments=("--message" "$body" "--title" "$title" "--icon" "https://public.kassius.org/icons/termux.png")
         # local arguments=("--message" "$body $icon" "--title" "$title" "--icon" "$icon")
-        local arguments=("--message" "$body $icon" "--title" "$title" "--icon" "$NTFY_ICON") 
+        local arguments=("--message" "$body $icon" "--title" "$title" "--icon" "$NTFY_ICON" "--topic" "archlinux-note") 
 
         # if [[ -n "$icon" ]]; then
         #         arguments+=("--icon=$icon")
